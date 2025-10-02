@@ -1,0 +1,78 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Student {
+  id            String          @id @default(uuid())
+  username      String
+  nim           String          @unique
+  password      String
+  email         String
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  SubjectMember SubjectMember[]
+}
+
+model Teacher {
+  id        String    @id @default(uuid())
+  username  String
+  nip       String    @unique
+  password  String
+  email     String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  Subject   Subject[]
+}
+
+model Subject {
+  id             String          @id @default(uuid())
+  subjectName    String
+  subjectTeacher String
+  subjectCode    String          @unique
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  teacherId      Teacher         @relation(fields: [subjectTeacher], references: [id])
+  SubjectMember  SubjectMember[]
+  Event          Event[]
+  Schedule       Schedule[]
+}
+
+model SubjectMember {
+  id          String  @id @default(uuid())
+  studentName String
+  subjectName String
+  studentId   Student @relation(fields: [studentName], references: [id])
+  subjectId   Subject @relation(fields: [subjectName], references: [id])
+}
+
+model Event {
+  id               String   @id @default(uuid())
+  eventTitle       String
+  eventSubject     String
+  eventDescription String
+  eventForm        String
+  dueDate          DateTime
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  subjectId        Subject  @relation(fields: [eventSubject], references: [id])
+}
+
+model Schedule {
+  id          String   @id @default(uuid())
+  subjectName String
+  subjectDate DateTime
+  subjectTime DateTime
+  subjectId   Subject  @relation(fields: [subjectName], references: [id])
+}
